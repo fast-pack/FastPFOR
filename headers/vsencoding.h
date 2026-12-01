@@ -31,9 +31,12 @@
  * Note: This code is not what I would consider model C++ code.
  *
  * The code below follows :
- * F. Silvestri and R. Venturini, �VSEncoding: efficient coding and fast
- * decoding of integer lists via dynamic programming,� in CIKM, 2010, pp.
+ * F. Silvestri and R. Venturini, VSEncoding: efficient coding and fast
+ * decoding of integer lists via dynamic programming, in CIKM, 2010, pp.
  * 1219-1228.
+ *
+ * PLEASE DO NOT REPORT BUGS on this code. It is not good code, I did not
+ * write it. It is there purely for research purposes.
  */
 
 namespace vsencoding {
