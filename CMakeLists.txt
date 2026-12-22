@@ -95,7 +95,7 @@ include(CheckCXXCompilerFlag)
 
 # SIMD mode: native, portable, or runtime
 # - native: Use -march=native for maximum performance on the build machine (not portable)
-# - portable: Use baseline SSE4.2 only for maximum compatibility (default)
+# - portable: Use baseline SSE4.2 (x86-64) or baseline NEON (ARM64) for maximum compatibility
 # - runtime: Use function multi-versioning for runtime CPU dispatch (future)
 set(FASTPFOR_SIMD_MODE "native" CACHE STRING "SIMD compilation mode: native, portable, or runtime")
 set_property(CACHE FASTPFOR_SIMD_MODE PROPERTY STRINGS native portable runtime)
@@ -107,14 +107,20 @@ if(FASTPFOR_SIMD_MODE STREQUAL "native")
         target_compile_options(FastPFOR PRIVATE -march=native)
     else()
         message(STATUS "native target not supported, falling back to portable mode")
-        target_compile_options(FastPFOR PRIVATE -msse4.2)
+        if(SUPPORT_SSE42)
+            target_compile_options(FastPFOR PRIVATE -msse4.2)
+        endif()
     endif()
 elseif(FASTPFOR_SIMD_MODE STREQUAL "portable")
-    # Baseline: SSE4.2 is required by FastPFOR SIMD code
-    target_compile_options(FastPFOR PRIVATE -msse4.2)
+    # Baseline: SSE4.2 is required by FastPFOR x86 SIMD code; NEON is baseline on AArch64
+    if(SUPPORT_SSE42)
+        target_compile_options(FastPFOR PRIVATE -msse4.2)
+    endif()
 elseif(FASTPFOR_SIMD_MODE STREQUAL "runtime")
-    # Runtime dispatch: compile with baseline SSE4.2 and enable multi-versioning
-    target_compile_options(FastPFOR PRIVATE -msse4.2)
+    # Runtime dispatch: compile with baseline SIMD and enable multi-versioning
+    if(SUPPORT_SSE42)
+        target_compile_options(FastPFOR PRIVATE -msse4.2)
+    endif()
     target_compile_definitions(FastPFOR PRIVATE FASTPFOR_RUNTIME_DISPATCH)
     message(STATUS "Runtime dispatch mode is experimental")
 else()
