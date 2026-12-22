@@ -10,13 +10,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {gen: Visual Studio 17 2022, arch: ARM64}
+          - {arch: ARM64}
     steps:
       - name: checkout
         uses: actions/checkout@v6
       - name: Configure
         run: |
-          cmake -B build -G "${{ matrix.gen }}" -A ${{ matrix.arch }}
+          cmake -B build -A ${{ matrix.arch }}
       - name: Build Debug
         run: cmake --build build --config Debug --verbose
       - name: Build Release
