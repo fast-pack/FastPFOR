@@ -210,11 +210,12 @@ static inline __m128i _mm_shuffle_epi32(__m128i a, const int imm) {
     const uint8_t b1 = (uint8_t)(((imm >> 2) & 3) * 4);
     const uint8_t b2 = (uint8_t)(((imm >> 4) & 3) * 4);
     const uint8_t b3 = (uint8_t)(((imm >> 6) & 3) * 4);
-    const uint8x16_t idx = {
+    const uint8_t idx_bytes[16] = {
         b0, (uint8_t)(b0 + 1), (uint8_t)(b0 + 2), (uint8_t)(b0 + 3),
         b1, (uint8_t)(b1 + 1), (uint8_t)(b1 + 2), (uint8_t)(b1 + 3),
         b2, (uint8_t)(b2 + 1), (uint8_t)(b2 + 2), (uint8_t)(b2 + 3),
         b3, (uint8_t)(b3 + 1), (uint8_t)(b3 + 2), (uint8_t)(b3 + 3)};
+    const uint8x16_t idx = vld1q_u8(idx_bytes);
     return vreinterpretq_s64_u8(vqtbl1q_u8(vreinterpretq_u8_s64(a), idx));
   }
 }
@@ -222,7 +223,7 @@ static inline __m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm) {
   /* Per-16-bit-lane select from `a` (0) or `b` (1). `imm` is constant at every
    * call site, so this compound-literal mask folds to a constant vector load
    * feeding a single BSL, with no stack round-trip. */
-  const uint16x8_t mask = {
+  const uint16_t mask_words[8] = {
       (imm & 0x01) ? (uint16_t)0xFFFF : (uint16_t)0,
       (imm & 0x02) ? (uint16_t)0xFFFF : (uint16_t)0,
       (imm & 0x04) ? (uint16_t)0xFFFF : (uint16_t)0,
@@ -231,6 +232,7 @@ static inline __m128i _mm_blend_epi16(__m128i a, __m128i b, const int imm) {
       (imm & 0x20) ? (uint16_t)0xFFFF : (uint16_t)0,
       (imm & 0x40) ? (uint16_t)0xFFFF : (uint16_t)0,
       (imm & 0x80) ? (uint16_t)0xFFFF : (uint16_t)0};
+  const uint16x8_t mask = vld1q_u16(mask_words);
   return vreinterpretq_s64_u16(vbslq_u16(mask, vreinterpretq_u16_s64(b),
                                          vreinterpretq_u16_s64(a)));
 }
