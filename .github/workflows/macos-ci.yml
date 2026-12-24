@@ -4,15 +4,29 @@ on: [push, pull_request]
 
 jobs:
   macos-build:
-    name: macos (${{ matrix.simd_mode }})
+    name: macos-${{ matrix.compiler }} (${{ matrix.simd_mode }})
     runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
+        compiler: [clang, gcc]
         simd_mode: [portable, native]
 
     steps:
       - uses: actions/checkout@v6
+      - name: Setup Homebrew GCC
+        if: matrix.compiler == 'gcc'
+        run: |
+          brew install gcc
+          GCC_PREFIX="$(brew --prefix gcc)"
+          CC_PATH="$(ls "${GCC_PREFIX}/bin"/gcc-[0-9]* | grep -E '/gcc-[0-9]+$' | head -n 1)"
+          CXX_PATH="$(ls "${GCC_PREFIX}/bin"/g++-[0-9]* | grep -E '/g\+\+-[0-9]+$' | head -n 1)"
+          if [ -z "${CC_PATH}" ] || [ -z "${CXX_PATH}" ]; then
+            echo "Failed to locate Homebrew GCC binaries in ${GCC_PREFIX}/bin" >&2
+            exit 1
+          fi
+          echo "CC=${CC_PATH}" >> "$GITHUB_ENV"
+          echo "CXX=${CXX_PATH}" >> "$GITHUB_ENV"
       - name: Build and test (Release, ${{ matrix.simd_mode }})
         run: |
           cmake -B build -D CMAKE_BUILD_TYPE=Release -D FASTPFOR_SIMD_MODE=${{ matrix.simd_mode }}
