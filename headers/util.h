@@ -122,12 +122,8 @@ __attribute__((const)) inline uint32_t gccbits(const uint64_t v) {
       return static_cast<uint32_t>(index + 32 + 1);
     }
   #endif
-#elif defined(__aarch64__)
-    return 64 - __builtin_clzll(v);
 #else
-  uint32_t answer;
-  __asm__("bsr %1, %0;" : "=r"(answer) : "r"(v));
-  return answer + 1;
+  return 64 - __builtin_clzll(v);
 #endif
 }
 
