@@ -7,7 +7,7 @@
 A research library with integer compression schemes.
 It is broadly applicable to the compression of arrays of
 32-bit integers where most integers are small.
-The library seeks to exploit SIMD instructions (SSE)
+The library seeks to exploit SIMD instructions (SSE / ARM NEON)
 whenever possible.
 
 This library can decode at least 4 billions of compressed integers per second on most x64
@@ -160,28 +160,28 @@ Controls how SIMD instructions are compiled. This affects portability and perfor
 
 | Mode | Flag | Description |
 |------|------|-------------|
-| `portable` | `-msse4.2` | **Default.** Compiles with SSE4.2 baseline only. Binaries will run on any x86-64 CPU from ~2008 onwards. Best for distributable libraries and CI builds. |
-| `native` | `-march=native` | Compiles with all SIMD instructions supported by the build machine (may include AVX, AVX2, AVX-512, etc.). Maximum performance but binaries may crash with `SIGILL` on CPUs that lack the required instructions. |
-| `runtime` | `-msse4.2` + `FASTPFOR_RUNTIME_DISPATCH` | Experimental. Intended for future runtime CPU dispatch using function multi-versioning. |
+| `portable` | `-msse4.2` (x86-64) / baseline NEON (ARM64) | Compiles with baseline SIMD only (SSE4.2 on x86-64 CPUs from ~2008 onwards, mandatory baseline NEON on AArch64 / ARM64 with no extra flag). Best for distributable libraries and CI builds. |
+| `native` | `-march=native` | **Default.** Compiles with all SIMD instructions supported by the build machine (may include AVX, AVX2, AVX-512, or newer ARM extensions). Maximum performance, but binaries may crash with `SIGILL` on CPUs that lack the required instructions. |
+| `runtime` | `-msse4.2` (x86-64) + `FASTPFOR_RUNTIME_DISPATCH` | Experimental. Intended for future runtime CPU dispatch using function multi-versioning. |
 
 **Usage:**
 
 ```bash
-# Portable build (default) - safe for distribution
+# Portable build - safe for distribution
 cmake -B build -DFASTPFOR_SIMD_MODE=portable
 
-# Native build - maximum performance on build machine
+# Native build (default) - maximum performance on build machine
 cmake -B build -DFASTPFOR_SIMD_MODE=native
 
 # Check which mode is active in CMake output
 cmake -B build
-# Look for: "FASTPFOR_SIMD_MODE: portable" in the output
+# Look for: "FASTPFOR_SIMD_MODE: native" in the output
 ```
 
 **When to use each mode:**
 
-- Use `portable` (default) when building binaries that will run on different machines, in CI/CD pipelines, or when distributing pre-built libraries.
-- Use `native` when building for a specific machine where maximum performance is needed and you know the binary won't be moved to a different CPU.
+- Use `portable` when building binaries that will run on different machines, in CI/CD pipelines, or when distributing pre-built libraries.
+- Use `native` (default) when building for a specific machine where maximum performance is needed and you know the binary won't be moved to a different CPU.
 
 #### FASTPFOR_SANITIZE
 

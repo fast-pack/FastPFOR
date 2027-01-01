@@ -5,18 +5,18 @@ on: [push, pull_request]
 jobs:
   ci:
     name: windows-vs17
-    runs-on: windows-latest
+    runs-on: windows-11-arm
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {gen: Visual Studio 17 2022, arch: ARM64}
+          - {arch: ARM64}
     steps:
       - name: checkout
         uses: actions/checkout@v6
       - name: Configure
         run: |
-          cmake -B build
+          cmake -B build -A ${{ matrix.arch }}
       - name: Build Debug
         run: cmake --build build --config Debug --verbose
       - name: Build Release
